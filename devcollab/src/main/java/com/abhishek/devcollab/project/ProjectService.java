@@ -8,6 +8,9 @@ import com.abhishek.devcollab.exception.ApiException;
 import com.abhishek.devcollab.user.User;
 import com.abhishek.devcollab.user.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,12 +55,14 @@ public class ProjectService {
         return toDto(project, user, Set.of(project.getId()), Map.of(project.getId(), 1L));
     }
 
-    public List<ProjectResponseDTO> getAllProjects(String email) {
+    public Page<ProjectResponseDTO> getAllProjects(String email, Pageable pageable) {
         User user = requireUser(email);
 
-        List<Project> projects = projectRepository.findAll();
+        Page<Project> page = projectRepository.findAll(pageable);
 
-        return toDtos(projects, user);
+        List<ProjectResponseDTO> content = toDtos(page.getContent(), user);
+
+        return new PageImpl<>(content, pageable, page.getTotalElements());
     }
 
     @Transactional

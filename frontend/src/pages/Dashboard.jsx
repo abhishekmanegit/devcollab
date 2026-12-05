@@ -4,29 +4,46 @@ import { api } from "../api/api";
 import ProjectCard from "../components/ProjectCard";
 import ProjectDetailPanel from "../modals/ProjectDetailPanel";
 
+const PAGE_SIZE = 12;
+
 export default function Dashboard({ token, onShowCreate, refreshKey, onToast }) {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading]   = useState(true);
   const [selected, setSelected] = useState(null);
   const [search, setSearch]     = useState("");
   const [filter, setFilter]     = useState("all");
+  const [page, setPage]         = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalElements, setTotalElements] = useState(0);
 
   const fetchProjects = useCallback(() => {
-    const path = filter === "mine" ? "/projects/my-projects" : "/projects";
-    return api(path, {}, token)
+    const mine = filter === "mine";
+    const base = mine ? "/projects/my-projects" : "/projects";
+    const query = mine ? "" : `?page=${page}&size=${PAGE_SIZE}`;
+    return api(base + query, {}, token)
       .then(data => {
-        setProjects(Array.isArray(data) ? data : []);
-        return data;
+        const items = Array.isArray(data) ? data : (data?.content ?? []);
+        setProjects(items);
+        if (mine) {
+          setTotalPages(1);
+          setTotalElements(items.length);
+        } else {
+          setTotalPages(data?.totalPages ?? 1);
+          setTotalElements(data?.totalElements ?? items.length);
+        }
+        return items;
       })
       .catch(err => {
         setProjects([]);
+        setTotalPages(1);
+        setTotalElements(0);
         if (err?.status !== 401) {
           onToast?.(err?.message || "Could not load projects.", "error");
         }
         return [];
       })
       .finally(() => setLoading(false));
-  }, [filter, token, onToast]);
+  }, [filter, token, onToast, page]);
 
   // refreshKey is not read inside fetchProjects; depending on it here is what makes the
   // effect below refetch after a project is created (App bumps it).
@@ -47,11 +64,14 @@ export default function Dashboard({ token, onShowCreate, refreshKey, onToast }) 
   function handleJoinResult(toast) {
     onToast?.(toast.msg, toast.type);
 
+    const mine = filter === "mine";
+    const listPath = mine ? "/projects/my-projects" : `/projects?page=${page}&size=${PAGE_SIZE}`;
+
     fetchProjects().then(() => {
       if (!selected) return;
-      api(filter === "mine" ? "/projects/my-projects" : "/projects", {}, token)
+      api(listPath, {}, token)
         .then(data => {
-          const list = Array.isArray(data) ? data : [];
+          const list = Array.isArray(data) ? data : (data?.content ?? []);
           const updated = list.find(p => p.id === selected.id);
           if (updated) setSelected(updated);
         })
@@ -107,7 +127,7 @@ export default function Dashboard({ token, onShowCreate, refreshKey, onToast }) 
           ].map(({ id, label }) => (
             <button
               key={id}
-              onClick={() => setFilter(id)}
+              onClick={() => { setFilter(id); setPage(0); }}
               style={{
                 padding: "7px 14px", fontSize: 13, fontWeight: 500,
                 borderRadius: "var(--r-sm)",
@@ -124,9 +144,9 @@ export default function Dashboard({ token, onShowCreate, refreshKey, onToast }) 
         {/* Stats */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14, marginBottom: 28 }}>
           {[
-            { label: filter === "mine" ? "My Projects" : "Total Projects", value: projects.length, color: "var(--accent)", bg: "var(--accent-bg)" },
+            { label: filter === "mine" ? "My Projects" : "Total Projects", value: totalElements, color: "var(--accent)", bg: "var(--accent-bg)" },
             { label: "Open to Join", value: filter === "all" ? openCount : "—", color: "var(--green)", bg: "var(--green-bg)" },
-            { label: "Joined", value: filter === "all" ? myCount : projects.length, color: "#C2410C", bg: "#FFF7ED" },
+            { label: "Joined", value: filter === "all" ? myCount : totalElements, color: "#C2410C", bg: "#FFF7ED" },
           ].map(({ label, value, color }) => (
             <div key={label} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--r)", padding: "16px 18px" }}>
               <div style={{ fontSize: 13, color: "var(--t2)", marginBottom: 8 }}>{label}</div>
@@ -179,6 +199,28 @@ export default function Dashboard({ token, onShowCreate, refreshKey, onToast }) 
                 onJoin={handleJoinResult}
               />
             ))}
+          </div>
+        )}
+
+        {filter === "all" && totalPages > 1 && (
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 24 }}>
+            <button
+              onClick={() => setPage(p => Math.max(0, p - 1))}
+              disabled={page === 0}
+              style={{ padding: "7px 14px", fontSize: 13, fontWeight: 500, borderRadius: "var(--r-sm)", background: "var(--surface)", color: "var(--t2)", border: "1px solid var(--border)", opacity: page === 0 ? 0.5 : 1 }}
+            >
+              Previous
+            </button>
+            <span style={{ fontSize: 13, color: "var(--t2)" }}>
+              Page {page + 1} of {totalPages}
+            </span>
+            <button
+              onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+              disabled={page + 1 >= totalPages}
+              style={{ padding: "7px 14px", fontSize: 13, fontWeight: 500, borderRadius: "var(--r-sm)", background: "var(--surface)", color: "var(--t2)", border: "1px solid var(--border)", opacity: page + 1 >= totalPages ? 0.5 : 1 }}
+            >
+              Next
+            </button>
           </div>
         )}
       </div>

@@ -6,6 +6,8 @@ import com.abhishek.devcollab.dto.MemberResponseDTO;
 import com.abhishek.devcollab.dto.ProjectResponseDTO;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -53,7 +55,7 @@ public class ProjectController {
     }
 
     @GetMapping
-    public List<ProjectResponseDTO> getAllProjects(Authentication auth) {
-        return projectService.getAllProjects(auth.getName());
+    public Page<ProjectResponseDTO> getAllProjects(Authentication auth, Pageable pageable) {
+        return projectService.getAllProjects(auth.getName(), pageable);
     }
 }
