@@ -49,22 +49,25 @@ export default function PeoplePage({ token, onToast }) {
         padding: "16px 28px", borderBottom: "1px solid var(--border)",
         background: "var(--surface)", position: "sticky", top: 0, zIndex: 10,
       }}>
-        <h1 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 19, fontWeight: 700 }}>Find Developers</h1>
+        <h1 style={{ fontFamily: "var(--font-display)", fontSize: 19, fontWeight: 700 }}>Find Developers</h1>
         <p style={{ fontSize: 13, color: "var(--t2)", marginTop: 2 }}>Search by name, skill or bio, then send a collaboration request</p>
       </div>
 
       <div style={{ padding: 28, maxWidth: 760 }}>
 
-        <div style={{ position: "relative" }}>
+        <form role="search" aria-label="Search developers" onSubmit={e => e.preventDefault()} style={{ position: "relative" }}>
           <Search
             size={15}
             color="var(--t3)"
+            aria-hidden="true"
             style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}
           />
           <input
+            type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search developers by name, skill or bio…"
+            aria-label="Search developers by name, skill or bio"
             style={{ paddingLeft: 36, paddingRight: loading ? 36 : 13 }}
           />
           {loading && (
@@ -72,13 +75,14 @@ export default function PeoplePage({ token, onToast }) {
               size={14}
               className="spin"
               color="var(--t3)"
+              aria-label="Loading results"
               style={{ position: "absolute", right: 13, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}
             />
           )}
-        </div>
+        </form>
 
         {error && (
-          <p style={{ marginTop: 16, padding: "9px 12px", fontSize: 13, background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "var(--r-sm)", color: "var(--red)" }}>
+          <p role="alert" style={{ marginTop: 16, padding: "9px 12px", fontSize: 13, background: "color-mix(in srgb, var(--red) 8%, transparent)", border: "1px solid color-mix(in srgb, var(--red) 25%, transparent)", borderRadius: "var(--r-sm)", color: "var(--red)" }}>
             {error}
           </p>
         )}
@@ -105,10 +109,12 @@ export default function PeoplePage({ token, onToast }) {
             return (
               <button
                 key={person.id}
+                type="button"
                 onClick={() => setSelected(person.id)}
+                aria-label={`Open profile ${person.name}`}
                 style={{
                   display: "flex", alignItems: "center", gap: 13, width: "100%",
-                  padding: 15, textAlign: "left",
+                  padding: 15, textAlign: "left", minHeight: 44,
                   background: "var(--surface)", border: "1px solid var(--border)",
                   borderRadius: "var(--r-lg)",
                 }}
@@ -131,7 +137,7 @@ export default function PeoplePage({ token, onToast }) {
                   {person.bio && (
                     <p style={{
                       fontSize: 12, color: "var(--t2)", marginTop: 4,
-                      overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                      display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
                     }}>
                       {person.bio}
                     </p>

@@ -25,6 +25,8 @@ export default function Avatar({ user, name, src, size = 28, style }) {
 
   return (
     <div
+      role="img"
+      aria-label={label}
       style={{
         width: size,
         height: size,
@@ -33,14 +35,14 @@ export default function Avatar({ user, name, src, size = 28, style }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontSize: Math.max(10, Math.round(size * 0.34)),
+        fontSize: Math.max(11, Math.round(size * 0.34)),
         fontWeight: 700,
         color: "#fff",
         flexShrink: 0,
         ...style,
       }}
     >
-      {initial}
+      <span aria-hidden="true">{initial}</span>
     </div>
   );
 }

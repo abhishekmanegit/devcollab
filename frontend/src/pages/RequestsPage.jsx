@@ -82,19 +82,23 @@ export default function RequestsPage({ token, onToast, onCountChange }) {
         padding: "16px 28px", borderBottom: "1px solid var(--border)",
         background: "var(--surface)", position: "sticky", top: 0, zIndex: 10,
       }}>
-        <h1 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 19, fontWeight: 700 }}>Collaborations</h1>
+        <h1 style={{ fontFamily: "var(--font-display)", fontSize: 19, fontWeight: 700 }}>Collaborations</h1>
         <p style={{ fontSize: 13, color: "var(--t2)", marginTop: 2 }}>Respond to requests and see who you work with</p>
       </div>
 
       <div style={{ padding: 28, maxWidth: 760 }}>
 
-        <div style={{ display: "flex", gap: 6, marginBottom: 22 }}>
+        <div role="tablist" aria-label="Collaboration sections" style={{ display: "flex", gap: 6, marginBottom: 22 }}>
           {tabs.map(({ id, label, count }) => (
             <button
               key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              aria-label={count > 0 ? `${label}, ${count}` : label}
               onClick={() => setTab(id)}
               style={{
-                padding: "6px 13px", fontSize: 13, fontWeight: tab === id ? 600 : 500,
+                padding: "8px 13px", fontSize: 13, fontWeight: tab === id ? 600 : 500, minHeight: 36,
                 display: "flex", alignItems: "center", gap: 6,
                 background: tab === id ? "var(--accent-bg)" : "var(--surface)",
                 color: tab === id ? "var(--accent)" : "var(--t2)",
@@ -116,7 +120,7 @@ export default function RequestsPage({ token, onToast, onCountChange }) {
         </div>
 
         {error && (
-          <p style={{ padding: "9px 12px", fontSize: 13, background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "var(--r-sm)", color: "var(--red)" }}>
+          <p role="alert" style={{ padding: "9px 12px", fontSize: 13, background: "color-mix(in srgb, var(--red) 8%, transparent)", border: "1px solid color-mix(in srgb, var(--red) 25%, transparent)", borderRadius: "var(--r-sm)", color: "var(--red)" }}>
             {error}
           </p>
         )}
@@ -160,8 +164,10 @@ export default function RequestsPage({ token, onToast, onCountChange }) {
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <button
+                          type="button"
                           onClick={() => setSelected(person.id)}
-                          style={{ fontSize: 14, fontWeight: 600, color: "var(--t1)", textAlign: "left" }}
+                          aria-label={`Open profile ${person.name}`}
+                          style={{ fontSize: 14, fontWeight: 600, color: "var(--t1)", textAlign: "left", minHeight: 28, minWidth: 28 }}
                         >
                           {person.name}
                         </button>
@@ -174,8 +180,8 @@ export default function RequestsPage({ token, onToast, onCountChange }) {
                           <span style={{
                             display: "inline-flex", alignItems: "center", gap: 4,
                             padding: "2px 8px", fontSize: 11, fontWeight: 600, borderRadius: 20,
-                            background: pending ? "#FEF3C7" : accepted ? "var(--green-bg)" : "var(--surface-2)",
-                            color: pending ? "#B45309" : accepted ? "var(--green)" : "var(--t3)",
+                            background: pending ? "var(--accent-bg)" : accepted ? "var(--green-bg)" : "var(--surface-2)",
+                            color: pending ? "var(--accent)" : accepted ? "var(--green)" : "var(--t3)",
                           }}>
                             {pending && <Clock size={10} />}
                             {accepted && <Check size={10} />}
@@ -196,29 +202,33 @@ export default function RequestsPage({ token, onToast, onCountChange }) {
                     {tab === "incoming" && pending && (
                       <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
                         <button
+                          type="button"
                           onClick={() => respond(item, "decline")}
                           disabled={busyId === item.id}
                           title="Decline"
+                          aria-label="Decline request"
                           style={{
-                            width: 32, height: 32, borderRadius: "var(--r-sm)",
+                            width: 32, height: 32, minWidth: 32, minHeight: 32, borderRadius: "var(--r-sm)",
                             display: "flex", alignItems: "center", justifyContent: "center",
                             background: "var(--surface)", color: "var(--t2)",
                             border: "1px solid var(--border)",
                           }}
                         >
-                          <X size={14} />
+                          <X size={14} aria-hidden="true" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => respond(item, "accept")}
                           disabled={busyId === item.id}
+                          aria-label="Accept request"
                           style={{
-                            padding: "0 13px", height: 32, fontSize: 13, fontWeight: 600,
+                            padding: "0 13px", height: 32, minHeight: 32, fontSize: 13, fontWeight: 600,
                             display: "flex", alignItems: "center", gap: 6,
                             background: "var(--accent)", color: "#fff",
                             borderRadius: "var(--r-sm)", border: "none",
                           }}
                         >
-                          {busyId === item.id ? <Loader2 size={13} className="spin" /> : <Check size={13} />}
+                          {busyId === item.id ? <Loader2 size={13} className="spin" aria-hidden="true" /> : <Check size={13} aria-hidden="true" />}
                           Accept
                         </button>
                       </div>

@@ -51,6 +51,14 @@ export default function ProjectDetailPanel({ project, token, onClose, onJoin, on
     loadDiscussion();
   }, [loadDiscussion]);
 
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key === "Escape") onClose?.();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
   // Owners can pull in developers they are connected with.
   useEffect(() => {
     if (!project.owner) return;
@@ -135,6 +143,9 @@ export default function ProjectDetailPanel({ project, token, onClose, onJoin, on
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-detail-title"
         onClick={e => e.stopPropagation()}
         className="anim-slidein"
         style={{
@@ -156,16 +167,17 @@ export default function ProjectDetailPanel({ project, token, onClose, onJoin, on
               {isOwner ? "Your Project" : joined ? "Collaborator" : "Open Project"}
             </span>
           </div>
-          <button onClick={onClose} style={{ background: "none", color: "var(--t2)", display: "flex", padding: 4, borderRadius: 6 }}>
-            <X size={17} />
+          <button type="button" onClick={onClose} aria-label="Close" className="dc-icon-btn">
+            <X size={17} aria-hidden="true" />
           </button>
         </div>
 
         {/* ── Scrollable body ── */}
         <div style={{ flex: 1, overflow: "auto", padding: 24 }}>
           <h2
+            id="project-detail-title"
             style={{
-              fontFamily: "'Bricolage Grotesque', sans-serif",
+              fontFamily: "var(--font-display)",
               fontSize: 21, fontWeight: 700, color: "var(--t1)",
               marginBottom: 10, lineHeight: 1.3,
             }}
@@ -202,9 +214,9 @@ export default function ProjectDetailPanel({ project, token, onClose, onJoin, on
                 <span style={{ fontWeight: 600, fontSize: 14, color: "var(--t1)" }}>Skills needed</span>
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {skills.map(skill => (
+                {skills.map((skill, i) => (
                   <span
-                    key={skill}
+                    key={`${skill}-${i}`}
                     style={{
                       padding: "5px 13px", fontSize: 13, fontWeight: 500,
                       background: "var(--accent-bg)", color: "var(--accent)", borderRadius: 20,
@@ -220,16 +232,18 @@ export default function ProjectDetailPanel({ project, token, onClose, onJoin, on
           {/* Join CTA */}
           {!isOwner && !joined && (
             <button
+              type="button"
               onClick={handleJoin}
               disabled={joining}
+              aria-label={`Join ${name}`}
               style={{
-                width: "100%", padding: "10px 0", marginBottom: 22,
-                background: joining ? "#94A3B8" : "var(--accent)", color: "#fff",
+                width: "100%", padding: "12px 0", marginBottom: 22, minHeight: 44,
+                background: joining ? "var(--surface-2)" : "var(--accent)", color: joining ? "var(--t3)" : "#fff",
                 borderRadius: "var(--r-sm)", fontSize: 14, fontWeight: 600,
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
               }}
             >
-              {joining ? <Loader2 size={15} className="spin" /> : <Users size={15} />}
+              {joining ? <Loader2 size={15} className="spin" aria-hidden="true" /> : <Users size={15} aria-hidden="true" />}
               Join this project
             </button>
           )}
@@ -278,9 +292,10 @@ export default function ProjectDetailPanel({ project, token, onClose, onJoin, on
             {notice && (
               <p style={{
                 marginTop: 10, padding: "7px 11px", fontSize: 12,
-                background: "var(--green-bg)", border: "1px solid #BBF7D0",
+                background: "var(--green-bg)", border: "1px solid color-mix(in srgb, var(--green) 25%, transparent)",
                 borderRadius: "var(--r-sm)", color: "var(--green)",
-              }}>
+              }}
+              role="status">
                 {notice}
               </p>
             )}
@@ -294,18 +309,20 @@ export default function ProjectDetailPanel({ project, token, onClose, onJoin, on
                   {addable.map(person => (
                     <button
                       key={person.id}
+                      type="button"
                       onClick={() => addMember(person.id, person.name)}
                       disabled={inviting === person.id}
+                      aria-label={`Add ${person.name}`}
                       style={{
                         display: "flex", alignItems: "center", gap: 7,
-                        padding: "6px 12px", fontSize: 13, fontWeight: 500,
+                        padding: "8px 12px", fontSize: 13, fontWeight: 500,
                         background: "var(--surface)", color: "var(--accent)",
                         border: "1px dashed var(--accent)", borderRadius: 20,
                       }}
                     >
                       {inviting === person.id
-                        ? <Loader2 size={12} className="spin" />
-                        : <UserPlus size={12} />}
+                        ? <Loader2 size={12} className="spin" aria-hidden="true" />
+                        : <UserPlus size={12} aria-hidden="true" />}
                       {person.name}
                     </button>
                   ))}
@@ -387,33 +404,38 @@ export default function ProjectDetailPanel({ project, token, onClose, onJoin, on
             <div
               style={{
                 marginBottom: 9, padding: "8px 12px", fontSize: 12,
-                background: "#FEF2F2", border: "1px solid #FECACA",
+                background: "color-mix(in srgb, var(--red) 8%, transparent)", border: "1px solid color-mix(in srgb, var(--red) 25%, transparent)",
                 borderRadius: "var(--r-sm)", color: "var(--red)",
               }}
+              role="alert"
             >
               {error}
             </div>
           )}
-          <div style={{ display: "flex", gap: 8 }}>
+          <form
+            onSubmit={e => { e.preventDefault(); sendComment(); }}
+            style={{ display: "flex", gap: 8 }}
+          >
             <input
               value={text}
               onChange={e => setText(e.target.value)}
-              onKeyDown={e => e.key === "Enter" && sendComment()}
               placeholder="Add a comment…"
+              aria-label="Add a comment"
+              maxLength={2000}
               style={{ flex: 1 }}
             />
             <button
-              onClick={sendComment}
+              type="submit"
               disabled={sending || !text.trim()}
+              aria-label="Send comment"
               style={{
-                padding: "0 16px", background: "var(--accent)", color: "#fff",
+                padding: "0 16px", minHeight: 40, background: "var(--accent)", color: "#fff",
                 borderRadius: "var(--r-sm)", display: "flex", alignItems: "center",
-                opacity: sending || !text.trim() ? 0.45 : 1,
               }}
             >
-              {sending ? <Loader2 size={14} className="spin" /> : <Send size={14} />}
+              {sending ? <Loader2 size={14} className="spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
             </button>
-          </div>
+          </form>
         </div>
       </div>
     </div>

@@ -46,6 +46,14 @@ export default function DeveloperProfileModal({ userId, token, onClose, onToast,
     return () => { cancelled = true; };
   }, [userId, token]);
 
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key === "Escape") onClose?.();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
   async function sendRequest() {
     setSending(true);
     try {
@@ -79,6 +87,9 @@ export default function DeveloperProfileModal({ userId, token, onClose, onToast,
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="developer-profile-title"
         onClick={e => e.stopPropagation()}
         style={{
           width: "100%", maxWidth: 480, maxHeight: "88vh", overflow: "auto",
@@ -92,8 +103,8 @@ export default function DeveloperProfileModal({ userId, token, onClose, onToast,
           </div>
         ) : error && !data ? (
           <div style={{ padding: 26, textAlign: "center" }}>
-            <p style={{ fontSize: 13, color: "var(--red)", marginBottom: 16 }}>{error}</p>
-            <button className="btn-primary" onClick={onClose}>Close</button>
+            <p role="alert" style={{ fontSize: 13, color: "var(--red)", marginBottom: 16 }}>{error}</p>
+            <button type="button" className="btn-primary" onClick={onClose}>Close</button>
           </div>
         ) : data ? (
           <>
@@ -106,7 +117,7 @@ export default function DeveloperProfileModal({ userId, token, onClose, onToast,
                   style={{ border: "2px solid var(--border)" }}
                 />
                 <div style={{ minWidth: 0 }}>
-                  <h2 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 18, fontWeight: 700, color: "var(--t1)" }}>
+                  <h2 id="developer-profile-title" style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 700, color: "var(--t1)" }}>
                     {data.profile.name}
                   </h2>
                   {handle ? (
@@ -167,37 +178,43 @@ export default function DeveloperProfileModal({ userId, token, onClose, onToast,
 
               {data.relation === "NONE" && (
                 <div style={{ marginTop: 20 }}>
-                  <label style={{ fontSize: 13, fontWeight: 500, color: "var(--t2)", display: "block", marginBottom: 6 }}>
+                  <label htmlFor="collaboration-note" style={{ fontSize: 13, fontWeight: 500, color: "var(--t2)", display: "block", marginBottom: 6 }}>
                     Add a note (optional)
                   </label>
                   <input
+                    id="collaboration-note"
                     value={message}
                     onChange={e => setMessage(e.target.value.slice(0, 500))}
                     placeholder={`Hey ${data.profile.name}, let's build something together`}
+                    maxLength={500}
+                    aria-label="Collaboration note"
                   />
                 </div>
               )}
 
               <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
                 <button
+                  type="button"
                   onClick={onClose}
-                  style={{ flex: 1, padding: "9px 0", fontSize: 14, fontWeight: 500, background: "var(--surface-2)", color: "var(--t2)", borderRadius: "var(--r-sm)", border: "1px solid var(--border)" }}
+                  style={{ flex: 1, padding: "9px 0", minHeight: 44, fontSize: 14, fontWeight: 500, background: "var(--surface-2)", color: "var(--t2)", borderRadius: "var(--r-sm)", border: "1px solid var(--border)" }}
                 >
                   Close
                 </button>
                 <button
+                  type="button"
                   onClick={relation.disabled ? undefined : sendRequest}
                   disabled={relation.disabled || sending}
+                  aria-label={relation.label}
                   style={{
-                    flex: 2, padding: "9px 0", fontSize: 14, fontWeight: 600,
+                    flex: 2, padding: "9px 0", minHeight: 44, fontSize: 14, fontWeight: 600,
                     display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
                     background: relation.disabled ? "var(--surface-2)" : "var(--accent)",
                     color: relation.disabled ? "var(--t3)" : "#fff",
                     borderRadius: "var(--r-sm)",
-                    border: relation.variant === "connected" ? "1px solid #BBF7D0" : "none",
+                    border: relation.variant === "connected" ? "1px solid color-mix(in srgb, var(--green) 25%, transparent)" : "none",
                   }}
                 >
-                  {sending ? <Loader2 size={14} className="spin" /> : <RelationIcon size={14} />}
+                  {sending ? <Loader2 size={14} className="spin" aria-hidden="true" /> : <RelationIcon size={14} aria-hidden="true" />}
                   {relation.label}
                 </button>
               </div>

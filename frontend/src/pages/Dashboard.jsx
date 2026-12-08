@@ -89,29 +89,32 @@ export default function Dashboard({ token, onShowCreate, refreshKey, onToast }) 
         display: "flex", alignItems: "center", justifyContent: "space-between",
       }}>
         <div>
-          <h1 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 19, fontWeight: 700 }}>Projects</h1>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: 19, fontWeight: 700 }}>Projects</h1>
           <p style={{ fontSize: 13, color: "var(--t2)", marginTop: 2 }}>Discover and join developer projects</p>
         </div>
 
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <div style={{ position: "relative" }}>
-            <Search size={13} style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--t3)" }} />
+          <form role="search" aria-label="Search projects" onSubmit={e => e.preventDefault()} style={{ position: "relative" }}>
+            <Search size={13} aria-hidden="true" style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", color: "var(--t3)" }} />
             <input
+              type="search"
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search projects…"
+              aria-label="Search projects"
               style={{ paddingLeft: 32, height: 36, width: 210, borderRadius: "var(--r-sm)" }}
             />
-          </div>
+          </form>
           <button
+            type="button"
             onClick={onShowCreate}
             style={{
-              display: "flex", alignItems: "center", gap: 6,
+              display: "flex", alignItems: "center", gap: 6, minHeight: 36,
               padding: "8px 16px", background: "var(--accent)", color: "#fff",
               borderRadius: "var(--r-sm)", fontSize: 14, fontWeight: 600,
             }}
           >
-            <Plus size={14} /> New Project
+            <Plus size={14} aria-hidden="true" /> New Project
           </button>
         </div>
       </div>
@@ -120,16 +123,19 @@ export default function Dashboard({ token, onShowCreate, refreshKey, onToast }) 
       <div style={{ padding: "24px 28px" }}>
 
         {/* Filter tabs */}
-        <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+        <div role="tablist" aria-label="Project filter" style={{ display: "flex", gap: 8, marginBottom: 20 }}>
           {[
             { id: "all", label: "All Projects" },
             { id: "mine", label: "My Projects" },
           ].map(({ id, label }) => (
             <button
               key={id}
+              type="button"
+              role="tab"
+              aria-selected={filter === id}
               onClick={() => { setFilter(id); setPage(0); }}
               style={{
-                padding: "7px 14px", fontSize: 13, fontWeight: 500,
+                padding: "8px 14px", fontSize: 13, fontWeight: 500, minHeight: 36,
                 borderRadius: "var(--r-sm)",
                 background: filter === id ? "var(--accent)" : "var(--surface)",
                 color: filter === id ? "#fff" : "var(--t2)",

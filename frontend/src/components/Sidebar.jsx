@@ -3,14 +3,15 @@ import Avatar from "./Avatar";
 
 export default function Sidebar({ page, setPage, user, onLogout, pendingCount = 0 }) {
   const navItems = [
-    { id: "dashboard", label: "Projects",      icon: LayoutDashboard, badge: 0 },
-    { id: "people",    label: "Find Developers", icon: Search,        badge: 0 },
-    { id: "requests",  label: "Collaborations", icon: Handshake,     badge: pendingCount },
-    { id: "profile",   label: "My Profile",    icon: User,           badge: 0 },
+    { id: "dashboard", label: "Projects", icon: LayoutDashboard, badge: 0 },
+    { id: "people", label: "Find Developers", icon: Search, badge: 0 },
+    { id: "requests", label: "Collaborations", icon: Handshake, badge: pendingCount },
+    { id: "profile", label: "My Profile", icon: User, badge: 0 },
   ];
 
   return (
-    <div
+    <aside
+      aria-label="Sidebar"
       style={{
         width: 236,
         height: "100vh",
@@ -23,18 +24,17 @@ export default function Sidebar({ page, setPage, user, onLogout, pendingCount = 
         flexShrink: 0,
       }}
     >
-      {/* ── Logo ── */}
       <div style={{ padding: "18px 18px 14px", borderBottom: "1px solid var(--border)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
           <div
             style={{
               width: 30, height: 30, borderRadius: 8,
-              background: "linear-gradient(135deg, #1A4ED8, #6366F1)",
+              background: "var(--accent)",
               display: "flex", alignItems: "center", justifyContent: "center",
               flexShrink: 0,
             }}
           >
-            <Code2 size={15} color="#fff" />
+            <Code2 size={15} color="#fff" aria-hidden="true" />
           </div>
           <span className="brand" style={{ fontSize: 16, fontWeight: 700, color: "var(--t1)" }}>
             DevCollab
@@ -42,8 +42,7 @@ export default function Sidebar({ page, setPage, user, onLogout, pendingCount = 
         </div>
       </div>
 
-      {/* ── Nav Items ── */}
-      <nav style={{ flex: 1, padding: "10px 8px" }}>
+      <nav aria-label="Main navigation" style={{ flex: 1, padding: "10px 8px" }}>
         <p
           style={{
             fontSize: 11, fontWeight: 600, color: "var(--t3)",
@@ -57,13 +56,17 @@ export default function Sidebar({ page, setPage, user, onLogout, pendingCount = 
         {navItems.map(({ id, label, icon: Icon, badge }) => (
           <button
             key={id}
+            type="button"
             onClick={() => setPage(id)}
+            aria-current={page === id ? "page" : undefined}
+            aria-label={badge > 0 ? `${label}, ${badge} pending` : label}
             style={{
               width: "100%",
               display: "flex",
               alignItems: "center",
               gap: 9,
-              padding: "8px 10px",
+              padding: "10px 10px",
+              minHeight: 40,
               borderRadius: "var(--r-sm)",
               marginBottom: 2,
               background: page === id ? "var(--accent-bg)" : "transparent",
@@ -73,13 +76,16 @@ export default function Sidebar({ page, setPage, user, onLogout, pendingCount = 
               textAlign: "left",
             }}
           >
-            <Icon size={15} />
-            {label}
+            <Icon size={15} aria-hidden="true" />
+            <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
             {badge > 0 && (
-              <span style={{
-                marginLeft: "auto", padding: "1px 7px", fontSize: 11, fontWeight: 700,
-                background: "var(--accent)", color: "#fff", borderRadius: 20,
-              }}>
+              <span
+                aria-label={`${badge} pending`}
+                style={{
+                  marginLeft: "auto", padding: "2px 7px", fontSize: 11, fontWeight: 700,
+                  background: "var(--accent)", color: "#fff", borderRadius: 20,
+                }}
+              >
                 {badge}
               </span>
             )}
@@ -87,7 +93,6 @@ export default function Sidebar({ page, setPage, user, onLogout, pendingCount = 
         ))}
       </nav>
 
-      {/* ── User + Logout ── */}
       <div style={{ padding: "10px 8px", borderTop: "1px solid var(--border)" }}>
         {user && (
           <div
@@ -99,7 +104,7 @@ export default function Sidebar({ page, setPage, user, onLogout, pendingCount = 
             <Avatar
               user={user}
               size={28}
-              style={{ border: "1.5px solid #C7D7F8", background: "var(--accent-bg)", color: "var(--accent)" }}
+              style={{ border: "1.5px solid var(--border)", background: "var(--accent-bg)", color: "var(--accent)" }}
             />
             <div style={{ minWidth: 0 }}>
               <div
@@ -116,19 +121,19 @@ export default function Sidebar({ page, setPage, user, onLogout, pendingCount = 
         )}
 
         <button
+          type="button"
           onClick={onLogout}
+          className="dc-signout"
           style={{
             width: "100%", display: "flex", alignItems: "center", gap: 9,
-            padding: "8px 10px", borderRadius: "var(--r-sm)",
+            padding: "10px 10px", minHeight: 40, borderRadius: "var(--r-sm)",
             background: "transparent", color: "var(--t2)", fontSize: 14,
           }}
-          onMouseEnter={e => { e.currentTarget.style.background = "#FEF2F2"; e.currentTarget.style.color = "#DC2626"; }}
-          onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--t2)"; }}
         >
-          <LogOut size={14} />
+          <LogOut size={14} aria-hidden="true" />
           Sign Out
         </button>
       </div>
-    </div>
+    </aside>
   );
 }

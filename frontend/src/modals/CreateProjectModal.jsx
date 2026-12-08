@@ -1,24 +1,33 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Loader2 } from "lucide-react";
 import { api } from "../api/api";
 
 export default function CreateProjectModal({ token, onClose, onCreated }) {
-  const [form, setForm]     = useState({ title: "", description: "", skills: "" });
+  const [form, setForm] = useState({ title: "", description: "", skills: "" });
   const [loading, setLoading] = useState(false);
-  const [err, setErr]       = useState("");
+  const [err, setErr] = useState("");
 
   const handleField = key => e => setForm(prev => ({ ...prev, [key]: e.target.value }));
 
-  async function create() {
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key === "Escape") onClose?.();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  async function create(e) {
+    e?.preventDefault();
     if (!form.title.trim()) return;
     setLoading(true); setErr("");
     try {
       await api("/projects", {
         method: "POST",
         body: JSON.stringify({
-          title:       form.title.trim(),
+          title: form.title.trim(),
           description: form.description.trim(),
-          skills:      form.skills.split(",").map(s => s.trim()).filter(Boolean),
+          skills: form.skills.split(",").map(s => s.trim()).filter(Boolean),
         }),
       }, token);
       onCreated();
@@ -40,6 +49,9 @@ export default function CreateProjectModal({ token, onClose, onCreated }) {
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-project-title"
         onClick={e => e.stopPropagation()}
         className="anim-scalein"
         style={{
@@ -48,56 +60,68 @@ export default function CreateProjectModal({ token, onClose, onCreated }) {
           boxShadow: "var(--sh-lg)",
         }}
       >
-        {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 22 }}>
           <div>
-            <h2 style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 19, fontWeight: 700 }}>
+            <h2 id="create-project-title" style={{ fontFamily: "var(--font-display)", fontSize: 19, fontWeight: 700 }}>
               New Project
             </h2>
             <p style={{ fontSize: 13, color: "var(--t2)", marginTop: 3 }}>Share what you're building</p>
           </div>
-          <button onClick={onClose} style={{ background: "none", color: "var(--t2)", display: "flex", padding: 4, borderRadius: 6 }}>
-            <X size={17} />
+          <button type="button" onClick={onClose} aria-label="Close" className="dc-icon-btn">
+            <X size={17} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Form */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <form onSubmit={create} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div>
-            <label style={{ fontSize: 13, fontWeight: 500, color: "var(--t2)", display: "block", marginBottom: 6 }}>
-              Project Title <span style={{ color: "var(--red)" }}>*</span>
+            <label htmlFor="project-title" style={{ fontSize: 13, fontWeight: 500, color: "var(--t2)", display: "block", marginBottom: 6 }}>
+              Project Title <span aria-hidden="true" style={{ color: "var(--red)" }}>*</span>
             </label>
-            <input placeholder="e.g. Open-source Kanban Board" value={form.title} onChange={handleField("title")} />
+            <input
+              id="project-title"
+              placeholder="e.g. Open-source Kanban Board"
+              value={form.title}
+              onChange={handleField("title")}
+              required
+              maxLength={120}
+              aria-required="true"
+            />
           </div>
 
           <div>
-            <label style={{ fontSize: 13, fontWeight: 500, color: "var(--t2)", display: "block", marginBottom: 6 }}>Description</label>
+            <label htmlFor="project-description" style={{ fontSize: 13, fontWeight: 500, color: "var(--t2)", display: "block", marginBottom: 6 }}>Description</label>
             <textarea
+              id="project-description"
               rows={3}
               placeholder="What are you building? What problem does it solve?"
               value={form.description}
               onChange={handleField("description")}
               style={{ resize: "vertical" }}
+              maxLength={2000}
             />
           </div>
 
           <div>
-            <label style={{ fontSize: 13, fontWeight: 500, color: "var(--t2)", display: "block", marginBottom: 6 }}>Skills Needed</label>
-            <input placeholder="React, Java, PostgreSQL (comma-separated)" value={form.skills} onChange={handleField("skills")} />
-            <p style={{ fontSize: 12, color: "var(--t3)", marginTop: 5 }}>Separate multiple skills with commas</p>
+            <label htmlFor="project-skills" style={{ fontSize: 13, fontWeight: 500, color: "var(--t2)", display: "block", marginBottom: 6 }}>Skills Needed</label>
+            <input id="project-skills" placeholder="React, Java, PostgreSQL (comma-separated)" value={form.skills} onChange={handleField("skills")} aria-describedby="project-skills-hint" />
+            <p id="project-skills-hint" style={{ fontSize: 12, color: "var(--t3)", marginTop: 5 }}>Separate multiple skills with commas</p>
           </div>
 
           {err && (
-            <div style={{ padding: "9px 12px", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "var(--r-sm)", fontSize: 13, color: "var(--red)" }}>
+            <div
+              role="alert"
+              style={{ padding: "9px 12px", background: "color-mix(in srgb, var(--red) 8%, transparent)", border: "1px solid color-mix(in srgb, var(--red) 25%, transparent)", borderRadius: "var(--r-sm)", fontSize: 13, color: "var(--red)" }}
+            >
               {err}
             </div>
           )}
 
           <div style={{ display: "flex", gap: 10, paddingTop: 4 }}>
             <button
+              type="button"
               onClick={onClose}
               style={{
-                flex: 1, padding: "10px 0", fontSize: 14, fontWeight: 500,
+                flex: 1, padding: "10px 0", minHeight: 44, fontSize: 14, fontWeight: 500,
                 background: "var(--surface-2)", color: "var(--t2)",
                 borderRadius: "var(--r-sm)", border: "1px solid var(--border)",
               }}
@@ -105,20 +129,20 @@ export default function CreateProjectModal({ token, onClose, onCreated }) {
               Cancel
             </button>
             <button
-              onClick={create}
+              type="submit"
               disabled={loading || !form.title.trim()}
               style={{
-                flex: 2, padding: "10px 0", fontSize: 14, fontWeight: 600,
-                background: loading || !form.title.trim() ? "#94A3B8" : "var(--accent)",
-                color: "#fff", borderRadius: "var(--r-sm)",
+                flex: 2, padding: "10px 0", minHeight: 44, fontSize: 14, fontWeight: 600,
+                background: loading || !form.title.trim() ? "var(--surface-2)" : "var(--accent)",
+                color: loading || !form.title.trim() ? "var(--t3)" : "#fff", borderRadius: "var(--r-sm)",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
               }}
             >
-              {loading && <Loader2 size={14} className="spin" />}
+              {loading && <Loader2 size={14} className="spin" aria-hidden="true" />}
               Create Project
             </button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
   );
